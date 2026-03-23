@@ -23,7 +23,7 @@ void Server::processCommand(Client &client, const std::string &rawMessage)
     std::cout << "[CMD] fd=" << client.getFd()
               << " raw=" << rawMessage << std::endl;
 
-    ParsedCommand parsed = Parser::parse(rawMessage);
+        ParsedCommand parsed = Parser::parse(rawMessage);
     if (parsed.command.empty())
         return;
 

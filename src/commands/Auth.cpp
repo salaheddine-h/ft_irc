@@ -2,8 +2,7 @@
 #include "Client.hpp"
 #include "Server.hpp"
 
-namespace {
-bool nickInUse(const Server &server, const std::string &nickname) {
+static bool nickInUse(const Server &server, const std::string &nickname) {
     const std::map<int, Client> &clients = server.getClients();
     std::map<int, Client>::const_iterator it = clients.begin();
     for (; it != clients.end(); ++it) {
@@ -13,9 +12,8 @@ bool nickInUse(const Server &server, const std::string &nickname) {
     }
     return false;
 }
-}
 
-void Commands::pass(Server &server, Client &client, const ParsedCommand &parsed) {
+void handlePass(Server &server, Client &client, const ParsedCommand &parsed) {
     if (parsed.args.empty()) {
         server.sendToClient(client.getFd(), ":ft_irc 461 * PASS :Not enough parameters\r\n");
         return;
@@ -29,7 +27,7 @@ void Commands::pass(Server &server, Client &client, const ParsedCommand &parsed)
     server.tryRegister(client);
 }
 
-void Commands::nick(Server &server, Client &client, const ParsedCommand &parsed) {
+void handleNick(Server &server, Client &client, const ParsedCommand &parsed) {
     if (parsed.args.empty()) {
         server.sendToClient(client.getFd(), ":ft_irc 431 * :No nickname given\r\n");
         return;
@@ -43,7 +41,7 @@ void Commands::nick(Server &server, Client &client, const ParsedCommand &parsed)
     server.tryRegister(client);
 }
 
-void Commands::user(Server &server, Client &client, const ParsedCommand &parsed)
+void handleUser(Server &server, Client &client, const ParsedCommand &parsed)
 {
     
     int fd = client.getFd();

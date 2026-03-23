@@ -3,14 +3,12 @@
 #include <cctype>
 #include <sstream>
 
-namespace {
-std::string toUpper(const std::string &value) {
+static std::string toUpper(const std::string &value) {
     std::string out = value;
     for (std::size_t i = 0; i < out.size(); ++i) {
         out[i] = static_cast<char>(std::toupper(out[i]));
     }
     return out;
-}
 }
 
 ParsedCommand Parser::parse(const std::string &raw) {

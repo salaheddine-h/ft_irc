@@ -3,7 +3,7 @@
 #include "Client.hpp"
 #include "Server.hpp"
 
-void Commands::privmsg(Server &server, Client &client, const ParsedCommand &parsed) {
+void handlePrivmsg(Server &server, Client &client, const ParsedCommand &parsed) {
     if (!client.isRegistered()) {
         server.sendToClient(client.getFd(), ":ft_irc 451 * :You have not registered\r\n");
         return;

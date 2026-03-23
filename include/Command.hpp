@@ -12,12 +12,10 @@ class CommandHandler
         static void dispatch(Server &server, Client &client, const ParsedCommand &parsed);
 };
 
-namespace Commands {
-    void pass(Server &server, Client &client, const ParsedCommand &parsed);
-    void nick(Server &server, Client &client, const ParsedCommand &parsed);
-    void user(Server &server, Client &client, const ParsedCommand &parsed);
-    void join(Server &server, Client &client, const ParsedCommand &parsed);
-    void privmsg(Server &server, Client &client, const ParsedCommand &parsed);
-}
+void handlePass(Server &server, Client &client, const ParsedCommand &parsed);
+void handleNick(Server &server, Client &client, const ParsedCommand &parsed);
+void handleUser(Server &server, Client &client, const ParsedCommand &parsed);
+void handleJoin(Server &server, Client &client, const ParsedCommand &parsed);
+void handlePrivmsg(Server &server, Client &client, const ParsedCommand &parsed);
 
 #endif

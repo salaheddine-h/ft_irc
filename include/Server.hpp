@@ -31,8 +31,8 @@ class Server
     Server(int port, const std::string &password);
     ~Server();
     void run();
-    void processCommand(Client &client, const std::string &rawMessage);
     bool initSocket();
+    void processCommand(Client &client, const std::string &rawMessage);
     void acceptNewClients();
     bool handleClientData(int clientFd);
     void removeClient(int clientFd);
