@@ -2,7 +2,8 @@
 
 #include <iostream>
 
-void Server::run() {
+void Server::run() 
+{
     if (!initSocket()) {
         return;
     }

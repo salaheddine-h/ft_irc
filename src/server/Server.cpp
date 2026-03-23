@@ -1,100 +1,160 @@
 #include "Server.hpp"
 #include "Command.hpp"
 
-#include <algorithm>
-#include <sys/socket.h>
-#include <unistd.h>
-
 Server::Server(int port, const std::string &password)
     : _port(port), _password(password), _serverFd(-1), _running(false) {}
 
-Server::~Server() {
-    if (_serverFd >= 0) {
+Server::~Server()
+{
+    if (_serverFd >= 0)
         close(_serverFd);
-    }
+
     std::map<int, Client>::iterator it = _clients.begin();
-    for (; it != _clients.end(); ++it) {
+    for (; it != _clients.end(); ++it)
         close(it->first);
-    }
 }
 
-void Server::processCommand(Client &client, const std::string &rawMessage) {
+////////////////////////////////////////////////////////////
+// COMMAND PROCESSING
+////////////////////////////////////////////////////////////
+
+void Server::processCommand(Client &client, const std::string &rawMessage)
+{
+    std::cout << "[CMD] fd=" << client.getFd()
+              << " raw=" << rawMessage << std::endl;
+
     ParsedCommand parsed = Parser::parse(rawMessage);
-    if (parsed.command.empty()) {
+    if (parsed.command.empty())
         return;
-    }
+
     CommandHandler::dispatch(*this, client, parsed);
 }
 
-void Server::sendToClient(int clientFd, const std::string &message) const {
-    if (clientFd < 0) {
+////////////////////////////////////////////////////////////
+// SEND
+////////////////////////////////////////////////////////////
+
+void Server::sendToClient(int clientFd, const std::string &message) const
+{
+    if (clientFd < 0)
         return;
-    }
-    send(clientFd, message.c_str(), message.size(), 0);
+
+    ssize_t ret = send(clientFd, message.c_str(), message.size(), 0);
+    if (ret < 0)
+        std::cerr << "send() failed for fd " << clientFd << std::endl;
 }
 
-void Server::tryRegister(Client &client) {
-    if (client.isRegistered()) {
+////////////////////////////////////////////////////////////
+// REGISTRATION LOGIC
+////////////////////////////////////////////////////////////
+
+void Server::tryRegister(Client &client)
+{
+    if (client.isRegistered())
         return;
-    }
-    if (!isPassAccepted(client.getFd())) {
+
+    // PASS must be validated first
+    if (!isPassAccepted(client.getFd()))
         return;
-    }
-    if (client.getNickname().empty() || client.getUsername().empty()) {
+
+    // Need both NICK and USER
+    if (client.getNickname().empty() || client.getUsername().empty())
         return;
-    }
+
     client.setRegistered(true);
-    sendToClient(client.getFd(), ":ft_irc 001 " + client.getNickname() + " :Welcome to ft_irc\r\n");
+
+    sendToClient(client.getFd(),
+        ":ft_irc 001 " + client.getNickname() +
+        " :Welcome to ft_irc\r\n");
 }
 
-Channel &Server::getOrCreateChannel(const std::string &channelName) {
+////////////////////////////////////////////////////////////
+// CHANNEL MANAGEMENT
+////////////////////////////////////////////////////////////
+
+Channel &Server::getOrCreateChannel(const std::string &channelName)
+{
     std::map<std::string, Channel>::iterator it = _channels.find(channelName);
-    if (it == _channels.end()) {
+
+    if (it == _channels.end())
+    {
         _channels.insert(std::make_pair(channelName, Channel(channelName)));
         it = _channels.find(channelName);
     }
+
     return it->second;
 }
 
-Channel *Server::findChannel(const std::string &channelName) {
+Channel *Server::findChannel(const std::string &channelName)
+{
     std::map<std::string, Channel>::iterator it = _channels.find(channelName);
-    if (it == _channels.end()) {
+
+    if (it == _channels.end())
         return 0;
-    }
+
     return &it->second;
 }
 
-bool Server::isPassAccepted(int clientFd) const {
+////////////////////////////////////////////////////////////
+// AUTH (PASS)
+////////////////////////////////////////////////////////////
+
+bool Server::isPassAccepted(int clientFd) const
+{
     return _passAcceptedFds.find(clientFd) != _passAcceptedFds.end();
 }
 
-void Server::markPassAccepted(int clientFd) {
+void Server::markPassAccepted(int clientFd)
+{
     _passAcceptedFds.insert(clientFd);
 }
 
-const std::string &Server::getPassword() const {
+////////////////////////////////////////////////////////////
+// GETTERS
+////////////////////////////////////////////////////////////
+
+const std::string &Server::getPassword() const
+{
     return _password;
 }
 
-const std::map<int, Client> &Server::getClients() const {
+const std::map<int, Client> &Server::getClients() const
+{
     return _clients;
 }
 
-void Server::removeClient(int clientFd) {
+////////////////////////////////////////////////////////////
+// CLIENT REMOVAL (VERY IMPORTANT)
+////////////////////////////////////////////////////////////
+
+void Server::removeClient(int clientFd)
+{
+    std::cout << "[DISCONNECT] fd=" << clientFd << std::endl;
+
+    // Remove from all channels
     std::map<std::string, Channel>::iterator channelIt = _channels.begin();
-    for (; channelIt != _channels.end(); ++channelIt) {
+    for (; channelIt != _channels.end(); ++channelIt)
         channelIt->second.removeUser(clientFd);
-    }
 
+    // Remove from auth tracking
     _passAcceptedFds.erase(clientFd);
-    _clients.erase(clientFd);
 
+    // Remove from clients map safely
+    std::map<int, Client>::iterator itClient = _clients.find(clientFd);
+    if (itClient != _clients.end())
+        _clients.erase(itClient);
+
+    // Remove from poll list
     std::vector<pollfd>::iterator it = _pollFds.begin();
-    for (; it != _pollFds.end(); ++it) {
-        if (it->fd == clientFd) {
+    for (; it != _pollFds.end(); ++it)
+    {
+        if (it->fd == clientFd)
+        {
             _pollFds.erase(it);
             break;
         }
     }
+
+    // Close socket
     close(clientFd);
 }

@@ -6,9 +6,10 @@
 class Server;
 class Client;
 
-class CommandHandler {
-public:
-    static void dispatch(Server &server, Client &client, const ParsedCommand &parsed);
+class CommandHandler 
+{
+    public:
+        static void dispatch(Server &server, Client &client, const ParsedCommand &parsed);
 };
 
 namespace Commands {

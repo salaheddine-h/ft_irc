@@ -43,9 +43,24 @@ void Commands::nick(Server &server, Client &client, const ParsedCommand &parsed)
     server.tryRegister(client);
 }
 
-void Commands::user(Server &server, Client &client, const ParsedCommand &parsed) {
-    if (parsed.args.size() < 1) {
-        server.sendToClient(client.getFd(), ":ft_irc 461 * USER :Not enough parameters\r\n");
+void Commands::user(Server &server, Client &client, const ParsedCommand &parsed)
+{
+    
+    int fd = client.getFd();
+
+    //Block after registration
+    if (client.isRegistered())
+    {
+        server.sendToClient(fd,
+            ":ft_irc 462 * :You may not reregister\r\n");
+        return;
+    }
+
+    //Check parameters
+    if (parsed.args.size() < 1)
+    {
+        server.sendToClient(fd,
+            ":ft_irc 461 * USER :Not enough parameters\r\n");
         return;
     }
     client.setUsername(parsed.args[0]);
