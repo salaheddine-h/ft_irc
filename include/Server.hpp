@@ -44,6 +44,7 @@ class Server
     void markPassAccepted(int clientFd);
     const std::string &getPassword() const;
     const std::map<int, Client> &getClients() const;
+    void printUsage(const char* programName);
 };
 
 #endif

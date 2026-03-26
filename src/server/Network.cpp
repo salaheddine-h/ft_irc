@@ -11,7 +11,8 @@
 bool Server::initSocket() 
 {
     _serverFd = socket(AF_INET, SOCK_STREAM, 0);
-    if (_serverFd < 0) {
+    if (_serverFd < 0) 
+    {
         std::cerr << "socket() failed" << std::endl;
         return false;
     }

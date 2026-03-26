@@ -1,15 +1,20 @@
 #include "Server.hpp"
 
-#include <cstdlib>
-#include <iostream>
+void printUsage(const char* programName) 
+{
+    std::cerr << "Usage: " << programName << " <port> <password>" << std::endl;
+    std::cerr << "  port     - Port number on which the IRC server will listen (1024-65535)" << std::endl;
+    std::cerr << "  password - Password required for clients to connect to the server" << std::endl;
+}
 
 int main(int argc, char **argv) 
 {
     if (argc != 3) 
     {
-        std::cerr << "Usage: " << argv[0] << " <port> <password>" << std::endl;
+        printUsage(argv[0]);
         return 1;
     }
+
     // const int port = std::atoi(argv[1]);
     // //this 655335 is range ports category private/Dynamic ports
     // if (port <= 0 || port > 65535) 
@@ -22,7 +27,7 @@ int main(int argc, char **argv)
     //I use strtol to detect invalid characters and avoid undefined behavior from atoi.
     if (*end != '\0' || port_long <= 0 || port_long > 65535)
     {
-        std::cerr << "Invalid port" << std::endl;
+        std::cerr << "Error: Invalid port" << std::endl;
         return 1;
     }
     int port = static_cast<int>(port_long);

@@ -7,7 +7,6 @@ void Server::run()
     if (!initSocket()) {
         return;
     }
-
     _running = true;
     pollfd serverPollFd;
     serverPollFd.fd = _serverFd;
@@ -17,8 +16,10 @@ void Server::run()
 
     std::cout << "ft_irc listening on port " << _port << std::endl;
 
-    while (_running) {
-        if (poll(&_pollFds[0], _pollFds.size(), -1) < 0) {
+    while (_running) 
+    {
+        if (poll(&_pollFds[0], _pollFds.size(), -1) < 0) 
+        {
             std::cerr << "poll() failed" << std::endl;
             break;
         }
@@ -29,16 +30,19 @@ void Server::run()
             if (current.revents == 0) {
                 continue;
             }
-            if (current.fd == _serverFd && (current.revents & POLLIN)) {
+            if (current.fd == _serverFd && (current.revents & POLLIN)) 
+            {
                 acceptNewClients();
                 continue;
             }
 
-            if (current.revents & (POLLHUP | POLLERR | POLLNVAL)) {
+            if (current.revents & (POLLHUP | POLLERR | POLLNVAL)) 
+            {
                 disconnected.push_back(current.fd);
                 continue;
             }
-            if (current.revents & POLLIN) {
+            if (current.revents & POLLIN) 
+            {
                 if (!handleClientData(current.fd)) {
                     disconnected.push_back(current.fd);
                 }
