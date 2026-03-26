@@ -1,4 +1,4 @@
-#include "Server.hpp"
+    #include "Server.hpp"
 #include "Command.hpp"
 
 Server::Server(int port, const std::string &password)
