@@ -15,7 +15,6 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    std::cout<<"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"<<std::endl;
     // const int port = std::atoi(argv[1]);
     // //this 655335 is range ports category private/Dynamic ports
     // if (port <= 0 || port > 65535) 
