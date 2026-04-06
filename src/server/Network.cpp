@@ -1,15 +1,30 @@
 #include "Server.hpp"
 
-#include <arpa/inet.h>
-#include <cerrno>
-#include <cstring>
-#include <fcntl.h>
-#include <iostream>
-#include <sys/socket.h>
-#include <unistd.h>
-
 bool Server::initSocket() 
 {
+    // call socket and send req to the kernel creat a endpoint
+    // This endpoint nchofoh bhal whd object inside the kernel memroy space
+    // So that endpoint object 3ndo whd attribute
+    // - protocol (TCP)
+    // - buffers (send / receive)
+    // - state (created, listening, connected)
+    // - addresses (ip + port)
+    // Had chiiii li 3raaaaft akhy 
+    //AF_INET      IPv4 Internet protocols 
+    // meaning kan goul l system: bghit IPv4
+    // SOCK_STREAM = TCP
+    // meaninf dyalha bghit TCP (connection mzyan w reliable)
+    // 0 = default protocol
+    // meaning “Kernel, choose the correct protocol automatically”
+    //dir default, nta 3raf chno tdir
+    // wa akhiraaan 
+    // ===================================================================
+    // “Create an IPv4 TCP communication endpoint using default protocol”
+    // ===================================================================
+    // AF_INET     → IPv4
+    // SOCK_STREAM → TCP
+    // 0           → default protocol
+
     _serverFd = socket(AF_INET, SOCK_STREAM, 0);
     if (_serverFd < 0) 
     {

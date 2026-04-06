@@ -15,12 +15,17 @@
 #include <cstdlib>
 #include <iostream>
 #include <cctype>
+#include <fcntl.h>
+#include <cstring>
+#include <arpa/inet.h>
+#include <cerrno>
 
 class Server 
 {
     private:
         int _port;
         std::string _password;
+        //---------------------//
         int _serverFd;
         bool _running;
         std::vector<pollfd> _pollFds;

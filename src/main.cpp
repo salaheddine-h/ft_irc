@@ -1,6 +1,5 @@
 #include "Server.hpp"
 
-
 void printUsage(const char* programName) 
 {
     std::cerr << "Usage: " << programName << " <port> <password>" << std::endl;

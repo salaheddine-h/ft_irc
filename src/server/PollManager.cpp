@@ -22,7 +22,7 @@
             if (poll(&_pollFds[0], _pollFds.size(), -1) < 0) 
             {
                 std::cerr << "poll() failed" << std::endl;
-                return false; // 👈 IMPORTANT
+                return false;
             }
 
             std::vector<int> disconnected;
