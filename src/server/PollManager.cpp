@@ -1,56 +1,61 @@
-#include "Server.hpp"
+    #include "Server.hpp"
 
-#include <iostream>
-
-void Server::run() 
-{
-    if (!initSocket()) {
-        return;
-    }
-    _running = true;
-    pollfd serverPollFd;
-    serverPollFd.fd = _serverFd;
-    serverPollFd.events = POLLIN;
-    serverPollFd.revents = 0;
-    _pollFds.push_back(serverPollFd);
-
-    std::cout << "ft_irc listening on port " << _port << std::endl;
-
-    while (_running) 
+    bool Server::run() 
     {
-        if (poll(&_pollFds[0], _pollFds.size(), -1) < 0) 
-        {
-            std::cerr << "poll() failed" << std::endl;
-            break;
+        if (!initSocket()) {
+            return false;
         }
 
-        std::vector<int> disconnected;
-        for (std::size_t i = 0; i < _pollFds.size(); ++i) {
-            pollfd &current = _pollFds[i];
-            if (current.revents == 0) {
-                continue;
-            }
-            if (current.fd == _serverFd && (current.revents & POLLIN)) 
+        _running = true;
+
+        pollfd serverPollFd;
+        serverPollFd.fd = _serverFd;
+        serverPollFd.events = POLLIN;
+        serverPollFd.revents = 0;
+        
+        _pollFds.push_back(serverPollFd);
+
+        std::cout << "ft_irc listening on port " << _port << std::endl;
+
+        while (_running) 
+        {
+            if (poll(&_pollFds[0], _pollFds.size(), -1) < 0) 
             {
-                acceptNewClients();
-                continue;
+                std::cerr << "poll() failed" << std::endl;
+                return false; // 👈 IMPORTANT
             }
 
-            if (current.revents & (POLLHUP | POLLERR | POLLNVAL)) 
+            std::vector<int> disconnected;
+
+            for (std::size_t i = 0; i < _pollFds.size(); ++i) 
             {
-                disconnected.push_back(current.fd);
-                continue;
-            }
-            if (current.revents & POLLIN) 
-            {
-                if (!handleClientData(current.fd)) {
+                pollfd &current = _pollFds[i];
+
+                if (current.revents == 0)
+                    continue;
+
+                if (current.fd == _serverFd && (current.revents & POLLIN)) 
+                {
+                    acceptNewClients();
+                    continue;
+                }
+
+                if (current.revents & (POLLHUP | POLLERR | POLLNVAL)) 
+                {
                     disconnected.push_back(current.fd);
+                    continue;
+                }
+
+                if (current.revents & POLLIN) 
+                {
+                    if (!handleClientData(current.fd))
+                        disconnected.push_back(current.fd);
                 }
             }
+
+            for (std::size_t i = 0; i < disconnected.size(); ++i)
+                removeClient(disconnected[i]);
         }
 
-        for (std::size_t i = 0; i < disconnected.size(); ++i) {
-            removeClient(disconnected[i]);
-        }
+        return true; 
     }
-}

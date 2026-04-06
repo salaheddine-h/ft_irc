@@ -1,5 +1,7 @@
-    #include "Server.hpp"
+#include "Server.hpp"
 #include "Command.hpp"
+
+// std::cout<<"Last ini function call 9baal mn run method"<<std::endl;
 
 Server::Server(int port, const std::string &password)
     : _port(port), _password(password), _serverFd(-1), _running(false) {}

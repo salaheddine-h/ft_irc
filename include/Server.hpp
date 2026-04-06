@@ -14,6 +14,7 @@
 #include <vector> //vector → poll list
 #include <cstdlib>
 #include <iostream>
+#include <cctype>
 
 class Server 
 {
@@ -30,7 +31,7 @@ class Server
     public:
     Server(int port, const std::string &password);
     ~Server();
-    void run();
+    bool run();
     bool initSocket();
     void processCommand(Client &client, const std::string &rawMessage);
     void acceptNewClients();
