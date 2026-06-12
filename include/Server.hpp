@@ -34,25 +34,25 @@ class Server
         std::set<int> _passAcceptedFds;
 
     public:
-    Server(int port, const std::string &password);
-    ~Server();
-    bool run();
-    bool initSocket();
-    void processCommand(Client &client, const std::string &rawMessage);
-    void acceptNewClients();
-    bool handleClientData(int clientFd);
-    void removeClient(int clientFd);
-    void sendToClient(int clientFd, const std::string &message) const;
-    void tryRegister(Client &client);
-    Channel &getOrCreateChannel(const std::string &channelName);
-    Channel *findChannel(const std::string &channelName);
-    bool isPassAccepted(int clientFd) const;
-    void markPassAccepted(int clientFd);
-    const std::string &getPassword() const;
-    const std::map<int, Client> &getClients() const;
-    // void printUsage(const char* programName);
-    // std::string resolvePassword(const std::string& input);
-    // std::string generateMagicPassword(int length = 12);
+        Server(int port, const std::string &password);
+        ~Server();
+        bool run();
+        bool initSocket();
+        void processCommand(Client &client, const std::string &rawMessage);
+        void acceptNewClients();
+        bool handleClientData(int clientFd);
+        void removeClient(int clientFd);
+        void sendToClient(int clientFd, const std::string &message) const;
+        void tryRegister(Client &client);
+        Channel &getOrCreateChannel(const std::string &channelName);
+        Channel *findChannel(const std::string &channelName);
+        bool isPassAccepted(int clientFd) const;
+        void markPassAccepted(int clientFd);
+        const std::string &getPassword() const;
+        const std::map<int, Client> &getClients() const;
+        // void printUsage(const char* programName);
+        // std::string resolvePassword(const std::string& input);
+        // std::string generateMagicPassword(int length = 12);
 };
 
 #endif

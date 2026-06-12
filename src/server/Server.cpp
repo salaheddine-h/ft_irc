@@ -52,6 +52,17 @@ void Server::sendToClient(int clientFd, const std::string &message) const
 
 void Server::tryRegister(Client &client)
 {
+    std::cout << "PASS="
+          << isPassAccepted(client.getFd())
+          << std::endl;
+
+    std::cout << "NICK="
+            << client.getNickname()
+            << std::endl;
+
+    std::cout << "USER="
+            << client.getUsername()
+            << std::endl;
     if (client.isRegistered())
         return;
 

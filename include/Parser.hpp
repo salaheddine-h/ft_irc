@@ -4,14 +4,16 @@
 #include <string>
 #include <vector>
 
-struct ParsedCommand {
+struct ParsedCommand 
+{
     std::string command;
     std::vector<std::string> args;
 };
 
-class Parser {
-public:
-    static ParsedCommand parse(const std::string &raw);
+class Parser 
+{
+    public:
+        static ParsedCommand parse(const std::string &raw);
 };
 
 #endif
