@@ -29,9 +29,8 @@ long ft_strtol(const char *str, char **endptr)
         str++;
     }
 
-    if (endptr)
+    if (endptr != NULL)
         *endptr = (char *)str;
-
     return result * sign;
 }
 
